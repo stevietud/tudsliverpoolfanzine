@@ -246,17 +246,6 @@
       .squad-note { margin: 1.25rem 0 0; font-size: .75rem; color: var(--dim); }
       .squad-note a { font-weight: 600; color: var(--accent); text-decoration: none; }
 
-      /* ---------- github card ---------- */
-      .github-card { margin-top: 2.5rem; border-radius: var(--radius); background: var(--text); color: var(--bg); padding: 1.25rem; }
-      .github-card h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; margin: 0; }
-      .github-card p { margin: .5rem 0 0; font-size: .875rem; line-height: 1.6; opacity: .85; }
-      .github-card ol { margin: .75rem 0 0; padding-left: 1.25rem; font-size: .875rem; line-height: 1.7; opacity: .85; }
-      .github-card .dl-row { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-      .btn-download { border: 0; cursor: pointer; border-radius: 999px; padding: .5rem 1.125rem; font-size: .875rem; font-weight: 700; font-family: inherit; background: var(--accent); color: #fff; display: inline-flex; align-items: center; gap: .4375rem; min-height: 2.75rem; }
-      .btn-download:hover { background: var(--accent-deep); }
-      .github-card .dl-note { font-size: .75rem; margin: 0; }
-      .github-card code { font-family: ui-monospace, monospace; font-size: .8125em; background: rgba(127,127,127,.25); border-radius: .25rem; padding: .0625rem .3125rem; }
-
       footer.site { margin-top: 2.5rem; border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; }
       footer.site p { font-size: .75rem; line-height: 1.6; color: var(--dim); margin: 0; }
       footer.site p + p { margin-top: .5rem; }
@@ -398,24 +387,6 @@
         <p class="sub">The first team, the U21s and the U18s. The first-team list refreshes live; the academy lists are the club's squads as gathered on 9 Dec 2026.</p>
         <div class="tabs" role="tablist" aria-label="Choose a squad" id="squadTabs" style="margin-top:1rem"></div>
         <div class="squad-card" id="squadCard"></div>
-      </section>
-
-      <!-- GitHub Pages -->
-      <section class="github-card" aria-label="Use this page on GitHub Pages">
-        <h2 class="display">Put this page on GitHub Pages</h2>
-        <p>This is the live edition: it fetches headlines, fixtures, results and the league table in the visitor's browser, so it stays current on its own — no rebuilds, no server. Download the single-file version and it is ready to host:</p>
-        <ol>
-          <li>Download the file below — the Anfield photo is embedded inside it, so it is the only file you need.</li>
-          <li>In your repository, replace <code>index.html</code> with the downloaded file (same name: <code>index.html</code>).</li>
-          <li>Commit and push. GitHub Pages serves the new version within a minute or two, and the page keeps itself up to date from then on.</li>
-        </ol>
-        <div class="dl-row">
-          <button type="button" class="btn-download" id="downloadBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-            Download index.html
-          </button>
-          <p class="dl-note" id="downloadNote">One self-contained file, about 520 KB.</p>
-        </div>
       </section>
 
       <footer class="site">
@@ -1204,39 +1175,6 @@
         }
       }
 
-      /* ---------------- download a self-contained copy ---------------- */
-      function downloadSelfContained() {
-        var note = $("downloadNote");
-        var btn = $("downloadBtn");
-        btn.disabled = true;
-        note.textContent = "Building your single file — embedding the Anfield photo…";
-        function buildAndSave(imgSrc) {
-          var clone = document.documentElement.cloneNode(true);
-          var img = clone.querySelector("#heroImg");
-          if (img && imgSrc) img.setAttribute("src", imgSrc);
-          var html = "<!doctype html>\n" + clone.outerHTML;
-          var blob = new Blob([html], { type: "text/html" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "index.html";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          note.textContent = "Saved as index.html — one self-contained file. Put it in your repository as index.html and push.";
-          btn.disabled = false;
-        }
-        var currentSrc = $("heroImg").getAttribute("src") || "";
-        if (currentSrc.indexOf("data:") === 0) { buildAndSave(null); return; }
-        fetch(currentSrc).then(function (r) { return r.blob(); }).then(function (blob) {
-          var reader = new FileReader();
-          reader.onload = function () { buildAndSave(reader.result); };
-          reader.onerror = function () { buildAndSave(null); };
-          reader.readAsDataURL(blob);
-        }).catch(function () { buildAndSave(null); });
-      }
-
       /* ---------------- wire up ---------------- */
       $("refreshBtn").addEventListener("click", function () { refresh(true); scheduleAutoRefresh(); });
       $("autoRefreshSel").addEventListener("change", scheduleAutoRefresh);
@@ -1246,7 +1184,6 @@
         this.classList.toggle("active", state.clubOnly);
         renderNews();
       });
-      $("downloadBtn").addEventListener("click", downloadSelfContained);
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && state.lastOk && Date.now() - state.lastOk.getTime() > 5 * 60000) refresh(false);
       });
