@@ -455,6 +455,23 @@
           .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
       function $(id) { return document.getElementById(id); }
+      /* ESPN hands back numbers in several shapes depending on the
+         endpoint: a plain number, a numeric string ("2", "+10"), or an
+         object like { value: 2, displayValue: "2" } — the team schedule
+         feed uses the object form for scores. parseInt on the object
+         gives NaN, which then poisons every score and stat downstream,
+         so all feed numbers go through these two helpers. */
+      function feedNum(v) {
+        if (v == null || v === "") return null;
+        if (typeof v === "object") v = (v.displayValue != null && v.displayValue !== "") ? v.displayValue : v.value;
+        if (v == null || v === "") return null;
+        var n = typeof v === "number" ? v : parseFloat(String(v).replace(/,/g, ""));
+        return isFinite(n) ? n : null;
+      }
+      function feedInt(v, fallback) {
+        var n = feedNum(v);
+        return n == null ? fallback : Math.round(n);
+      }
       function ordinal(n) {
         var s = ["th", "st", "nd", "rd"], v = n % 100;
         return n + (s[(v - 20) % 10] || s[v] || s[0]);
@@ -580,7 +597,7 @@
         competitors.forEach(function (c) {
           var row = {
             name: (c.team && (c.team.displayName || c.team.shortDisplayName)) || "",
-            score: (c.score != null && c.score !== "") ? parseInt(c.score, 10) : null,
+            score: feedInt(c.score, null),
             winner: !!c.winner
           };
           if (c.homeAway === "home") home = row; else away = row;
@@ -649,7 +666,7 @@
       function computeCompStats(matches, plRow) {
         var byComp = {}, order = [];
         matches.forEach(function (m) {
-          if (!m.completed || m.homeScore == null) return;
+          if (!m.completed || m.homeScore == null || m.awayScore == null) return;
           var key = m.compShort;
           if (!byComp[key]) { byComp[key] = blankStats(key); order.push(key); }
           var s = byComp[key];
@@ -689,19 +706,18 @@
         var children = json.children || [];
         var entries = children.length && children[0].standings ? children[0].standings.entries : null;
         if (!entries || !entries.length) throw new Error("no standings");
-        return entries.map(function (e) {
+        return entries.map(function (e, idx) {
           var stats = {};
-          (e.stats || []).forEach(function (s) { stats[s.name] = s.displayValue; });
-          var gd = parseInt(stats.pointDifferential, 10);
+          (e.stats || []).forEach(function (s) { stats[s.name] = (s.displayValue != null && s.displayValue !== "") ? s.displayValue : s.value; });
           return {
-            position: parseInt(stats.rank, 10) || 0,
+            position: feedInt(stats.rank, idx + 1),
             team: (e.team && e.team.displayName) || "",
-            played: parseInt(stats.gamesPlayed, 10) || 0,
-            won: parseInt(stats.wins, 10) || 0,
-            drawn: parseInt(stats.ties, 10) || 0,
-            lost: parseInt(stats.losses, 10) || 0,
-            goalDifference: isNaN(gd) ? 0 : gd,
-            points: parseInt(stats.points, 10) || 0
+            played: feedInt(stats.gamesPlayed, 0),
+            won: feedInt(stats.wins, 0),
+            drawn: feedInt(stats.ties, 0),
+            lost: feedInt(stats.losses, 0),
+            goalDifference: feedInt(stats.pointDifferential, 0),
+            points: feedInt(stats.points, 0)
           };
         }).sort(function (a, b) { return a.position - b.position; });
       }
@@ -713,12 +729,12 @@
             return fetchJSON(TSDB + "lookuptable.php?l=" + PL_TSDB_ID + "&s=" + season.tsdb).then(function (j) {
               var rows = j.table || [];
               if (!rows.length) throw new Error("no table");
-              return rows.map(function (r) {
+              return rows.map(function (r, idx) {
                 return {
-                  position: parseInt(r.intRank, 10) || 0, team: r.strTeam,
-                  played: parseInt(r.intPlayed, 10) || 0, won: parseInt(r.intWin, 10) || 0,
-                  drawn: parseInt(r.intDraw, 10) || 0, lost: parseInt(r.intLoss, 10) || 0,
-                  goalDifference: parseInt(r.intGoalDifference, 10) || 0, points: parseInt(r.intPoints, 10) || 0
+                  position: feedInt(r.intRank, idx + 1), team: r.strTeam,
+                  played: feedInt(r.intPlayed, 0), won: feedInt(r.intWin, 0),
+                  drawn: feedInt(r.intDraw, 0), lost: feedInt(r.intLoss, 0),
+                  goalDifference: feedInt(r.intGoalDifference, 0), points: feedInt(r.intPoints, 0)
                 };
               }).sort(function (a, b) { return a.position - b.position; });
             });
@@ -736,8 +752,7 @@
       function loadFirstTeam() {
         return fetchJSON(TSDB + "lookup_all_players.php?id=" + LFC_TSDB_ID).then(function (j) {
           var players = (j.player || []).filter(function (p) { return p.strPlayer; }).map(function (p) {
-            var num = parseInt(p.strNumber, 10);
-            return { name: p.strPlayer, shirtNumber: isNaN(num) ? null : num, positionGroup: positionGroup(p.strPosition), positionLabel: p.strPosition || "" };
+            return { name: p.strPlayer, shirtNumber: feedInt(p.strNumber, null), positionGroup: positionGroup(p.strPosition), positionLabel: p.strPosition || "" };
           });
           if (players.length < 11) throw new Error("squad too small");
           return players;
@@ -782,17 +797,17 @@
       }
       function tickCountdown() {
         var box = $("countdown"), units = $("countdownUnits"), chip = $("liveChip"), score = $("heroScore");
-        if (!countdownTarget) { box.hidden = true; return; }
+        if (!countdownTarget || isNaN(countdownTarget)) { box.hidden = true; return; }
         var diff = countdownTarget - Date.now();
         var live = state.liveScore;
         if (live && live.inProgress) {
           chip.hidden = false;
           box.hidden = true;
           score.hidden = false;
-          score.textContent = live.home + " " + (live.homeScore != null ? live.homeScore : 0) + "–" + (live.awayScore != null ? live.awayScore : 0) + " " + live.away + (live.statusDetail ? " · " + live.statusDetail : "");
+          score.textContent = live.home + " " + feedInt(live.homeScore, 0) + "–" + feedInt(live.awayScore, 0) + " " + live.away + (live.statusDetail ? " · " + live.statusDetail : "");
           return;
         }
-        if (live && live.completed) {
+        if (live && live.completed && live.homeScore != null && live.awayScore != null) {
           chip.hidden = true;
           box.hidden = true;
           score.hidden = false;
@@ -825,8 +840,11 @@
         var rl = $("resultsList");
         if (state.results.length) {
           rl.innerHTML = state.results.slice(0, 5).map(function (m) {
+            var line = (m.homeScore != null && m.awayScore != null)
+              ? esc(m.home) + " " + m.homeScore + "–" + m.awayScore + " " + esc(m.away)
+              : esc(m.home) + " v " + esc(m.away);
             return '<li><span class="outcome ' + esc(m.outcome || "D") + '">' + esc(m.outcome || "–") + '</span>' +
-              '<span class="match">' + esc(m.home) + " " + esc(m.homeScore) + "–" + esc(m.awayScore) + " " + esc(m.away) + '</span>' +
+              '<span class="match">' + line + '</span>' +
               '<span class="comp">' + esc(m.compShort || m.competition) + "</span></li>";
           }).join("");
         } else {
@@ -864,8 +882,8 @@
         }
         var t = { played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0 };
         stats.forEach(function (s) {
-          t.played += s.played; t.won += s.won; t.drawn += s.drawn; t.lost += s.lost;
-          t.goalsFor += s.goalsFor; t.goalsAgainst += s.goalsAgainst; t.cleanSheets += s.cleanSheets || 0;
+          t.played += feedInt(s.played, 0); t.won += feedInt(s.won, 0); t.drawn += feedInt(s.drawn, 0); t.lost += feedInt(s.lost, 0);
+          t.goalsFor += feedInt(s.goalsFor, 0); t.goalsAgainst += feedInt(s.goalsAgainst, 0); t.cleanSheets += feedInt(s.cleanSheets, 0);
         });
         var gd = t.goalsFor - t.goalsAgainst;
         var cells = [
@@ -1072,7 +1090,7 @@
         if (!state.results.length) {
           state.results = FALLBACK.RESULTS.map(function (r) {
             var parts = r.score.split("-");
-            return { home: r.home, away: r.away, homeScore: parseInt(parts[0], 10), awayScore: parseInt(parts[1], 10), competition: r.competition, compShort: r.competition, outcome: r.outcome, startsAt: null, completed: true };
+            return { home: r.home, away: r.away, homeScore: feedInt(parts[0], null), awayScore: feedInt(parts[1], null), competition: r.competition, compShort: r.competition, outcome: r.outcome, startsAt: null, completed: true };
           });
         }
         if (!state.nextMatch) {
