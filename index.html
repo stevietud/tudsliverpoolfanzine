@@ -117,6 +117,38 @@
       .band .comp { font-size: .75rem; color: var(--dim); }
       .band .fdate { flex-shrink: 0; font-family: var(--font-display); font-size: .75rem; font-weight: 700; color: var(--accent); }
       .band .none { font-size: .875rem; color: var(--dim); margin: .5rem 0 0; }
+      .band li.result { align-items: flex-start; }
+      .result-main { flex: 1 1 auto; min-width: 0; display: grid; gap: .25rem; }
+      .result-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .625rem; }
+      .result-links { display: flex; flex-wrap: wrap; gap: .375rem; }
+      .result-links a { display: inline-flex; align-items: center; gap: .3125rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); padding: .1875rem .625rem; font-size: .75rem; font-weight: 700; text-decoration: none; color: var(--accent); min-height: 1.75rem; }
+      .result-links a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .result-links a svg { flex-shrink: 0; }
+      .band .hint { font-size: .75rem; color: var(--dim); margin: .5rem 0 0; }
+
+      /* ---------- build-up ticker ---------- */
+      .ticker { display: flex; align-items: stretch; background: #1a050a; color: #fff; border-bottom: 3px solid var(--gold-bright); overflow: hidden; }
+      .ticker-label { flex-shrink: 0; display: flex; align-items: center; gap: .5rem; background: var(--accent); padding: .625rem .875rem; font-family: var(--font-display); font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; z-index: 1; }
+      .ticker-label .pulse { height: .5rem; width: .5rem; border-radius: 999px; background: var(--gold-bright); animation: pulse 1.6s ease-in-out infinite; flex-shrink: 0; }
+      @media (prefers-reduced-motion: reduce) { .ticker-label .pulse { animation: none; } }
+      .ticker-label .vs { display: none; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.85); }
+      @media (min-width: 640px) { .ticker-label .vs { display: inline; } }
+      .ticker-viewport { flex: 1 1 auto; overflow: hidden; display: flex; align-items: center; min-width: 0; }
+      .ticker-track { display: flex; align-items: center; width: max-content; will-change: transform; animation: ticker-scroll 60s linear infinite; }
+      .ticker:hover .ticker-track, .ticker:focus-within .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
+      @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      .ticker-set { display: flex; align-items: center; }
+      .ticker-item { display: inline-flex; align-items: center; gap: .5rem; padding: .625rem 0; font-size: .8125rem; font-weight: 500; white-space: nowrap; color: rgba(255,255,255,.92); }
+      .ticker-item .tag { font-family: var(--font-display); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-bright); border: 1px solid rgba(240,179,35,.5); border-radius: 999px; padding: .125rem .5rem; }
+      .ticker-item a { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px dotted rgba(255,255,255,.5); }
+      .ticker-item a:hover { color: var(--gold-bright); }
+      .ticker-sep { margin: 0 1.25rem; color: var(--gold-bright); font-size: .625rem; }
+      .ticker-btn { flex-shrink: 0; border: 0; background: transparent; color: rgba(255,255,255,.8); cursor: pointer; padding: 0 .75rem; display: flex; align-items: center; min-height: 2.25rem; }
+      .ticker-btn:hover { color: #fff; }
+      @media (prefers-reduced-motion: reduce) {
+        .ticker-track { animation: none; }
+        .ticker-viewport { overflow-x: auto; }
+      }
 
       /* ---------- season stats ---------- */
       .season { padding-top: 1.5rem; }
@@ -286,12 +318,28 @@
       </div>
     </section>
 
+    <!-- Next-match build-up ticker -->
+    <section class="ticker" id="ticker" aria-label="Build-up to the next match">
+      <div class="ticker-label">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>Build-up</span>
+        <span class="vs" id="tickerVs"></span>
+      </div>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+      <button type="button" class="ticker-btn" id="tickerBtn" aria-pressed="false" aria-label="Pause the build-up ticker">
+        <svg id="tickerBtnIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/></svg>
+      </button>
+    </section>
+
     <!-- Recent results / coming up -->
     <section class="band" aria-label="Recent results and upcoming fixtures">
       <div class="wrap">
         <div>
           <h2>Recent results</h2>
           <ul id="resultsList"></ul>
+          <p class="hint">Tap <b>Report</b> for the match report or <b>Stats</b> for the full match statistics on ESPN.</p>
         </div>
         <div>
           <h2>Coming up</h2>
@@ -390,7 +438,7 @@
       </section>
 
       <footer class="site">
-        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
+        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result links to its ESPN match report and match statistics pages, using the exact links the ESPN feed provides for that game. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
         <p>If a feed can't be reached, the page keeps the last copy it gathered and labels it with its date rather than going blank. Live data needs an internet connection and a modern browser; the feeds are free public ones, so an occasional story or fixture can lag the very latest news.</p>
       </footer>
     </main>
@@ -411,7 +459,7 @@
          1:06pm. It is only shown, clearly labelled, when a live feed
          cannot be reached, so the page never renders blank.
          ================================================================ */
-      var FALLBACK = {"NEXT_MATCH_ISO":"2026-12-09T20:00:00.000Z","RESULTS":[{"home":"Chelsea","away":"Liverpool","score":"3-0","competition":"Premier League","outcome":"L"},{"home":"Liverpool","away":"Sunderland","score":"2-1","competition":"Premier League","outcome":"W"},{"home":"Everton","away":"Liverpool","score":"1-1","competition":"Premier League","outcome":"D"},{"home":"Liverpool","away":"Chelsea","score":"1-1","competition":"EFL Cup","outcome":"W"}],"FIXTURES":[{"home":"Liverpool","away":"Leeds United","competition":"Premier League","startsAt":"2026-12-12T15:00:00.000Z"}],"STANDINGS":[{"position":1,"team":"Arsenal","played":14,"won":9,"drawn":4,"lost":1,"goalDifference":10,"points":31},{"position":2,"team":"Manchester City","played":14,"won":8,"drawn":3,"lost":3,"goalDifference":10,"points":27},{"position":3,"team":"Liverpool","played":14,"won":7,"drawn":4,"lost":3,"goalDifference":6,"points":25},{"position":4,"team":"Brighton & Hove Albion","played":14,"won":7,"drawn":3,"lost":4,"goalDifference":16,"points":24},{"position":5,"team":"Leeds United","played":14,"won":6,"drawn":5,"lost":3,"goalDifference":7,"points":23},{"position":6,"team":"Brentford","played":14,"won":5,"drawn":7,"lost":2,"goalDifference":13,"points":22},{"position":7,"team":"Chelsea","played":14,"won":7,"drawn":1,"lost":6,"goalDifference":3,"points":22},{"position":8,"team":"AFC Bournemouth","played":14,"won":6,"drawn":4,"lost":4,"goalDifference":3,"points":22},{"position":9,"team":"Hull City","played":14,"won":5,"drawn":6,"lost":3,"goalDifference":5,"points":21},{"position":10,"team":"Tottenham Hotspur","played":14,"won":5,"drawn":5,"lost":4,"goalDifference":3,"points":20},{"position":11,"team":"Aston Villa","played":14,"won":4,"drawn":7,"lost":3,"goalDifference":-2,"points":19},{"position":12,"team":"Newcastle United","played":14,"won":5,"drawn":4,"lost":5,"goalDifference":-2,"points":19},{"position":13,"team":"Everton","played":14,"won":4,"drawn":6,"lost":4,"goalDifference":-3,"points":18},{"position":14,"team":"Coventry City","played":14,"won":5,"drawn":0,"lost":9,"goalDifference":-11,"points":15},{"position":15,"team":"Nottingham Forest","played":14,"won":3,"drawn":5,"lost":6,"goalDifference":-5,"points":14},{"position":16,"team":"Fulham","played":14,"won":2,"drawn":7,"lost":5,"goalDifference":-3,"points":13},{"position":17,"team":"Ipswich Town","played":14,"won":3,"drawn":3,"lost":8,"goalDifference":-10,"points":12},{"position":18,"team":"Sunderland","played":14,"won":3,"drawn":3,"lost":8,"goalDifference":-11,"points":12},{"position":19,"team":"Manchester United","played":14,"won":2,"drawn":5,"lost":7,"goalDifference":-12,"points":11},{"position":20,"team":"Crystal Palace","played":14,"won":2,"drawn":2,"lost":10,"goalDifference":-17,"points":8}],"COMP_STATS":[{"label":"Premier League","played":14,"won":7,"drawn":4,"lost":3,"goalsFor":21,"goalsAgainst":15,"goalDifference":6,"cleanSheets":5,"points":25,"position":3,"note":null,"form":"LWDWW","homePlayed":7,"homeWon":3,"homeDrawn":2,"homeLost":2,"awayPlayed":7,"awayWon":4,"awayDrawn":2,"awayLost":1},{"label":"Champions League","played":5,"won":4,"drawn":0,"lost":1,"goalsFor":17,"goalsAgainst":10,"goalDifference":7,"cleanSheets":1,"points":12,"position":5,"note":null,"form":"WLWWW","homePlayed":2,"homeWon":2,"homeDrawn":0,"homeLost":0,"awayPlayed":3,"awayWon":2,"awayDrawn":0,"awayLost":1},{"label":"EFL Cup","played":2,"won":2,"drawn":0,"lost":0,"goalsFor":4,"goalsAgainst":2,"goalDifference":2,"cleanSheets":0,"points":null,"position":null,"note":"Through to the quarter-finals","form":"WW","homePlayed":2,"homeWon":2,"homeDrawn":0,"homeLost":0,"awayPlayed":0,"awayWon":0,"awayDrawn":0,"awayLost":0}],"ARTICLES":[{"category":"latest","domain":"livescore.com","source":"LiveScore","tier":2,"freshness":"1 day ago","title":"Tuesday 08th Liverpool Daily News - LiveScore Daily News","url":"https://www.livescore.com/en/news/football/team/liverpool/daily/tuesday-liverpool-daily-news-20261208/","snippet":"Tuesday 08th Liverpool Daily News - LiveScore Daily News Liverpool have been drawn away to Nottingham Forest in the FA Cup third round, with ties due to be played over the weekend of 9-10 January 2027, while Fabrizio Romano says Rio…"},{"category":"match","domain":"anfieldindex.com","source":"Anfield Index","tier":2,"freshness":"2 days ago","title":"Liverpool Must Bounce Back as Porto Visit Anfield","url":"https://anfieldindex.com/104038/liverpool-must-bounce-back-as-porto-visit-anfield.html","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"How to watch Liverpool vs Porto in US and UK - TV channel, live stream, team news","url":"https://www.liverpool.com/liverpool-fc-news/features/porto-champions-league-live-stream-35029642.amp","snippet":null},{"category":"team-news","domain":"thisisanfield.com","source":"This Is Anfield","tier":2,"freshness":"13 hours ago","title":"Liverpool Team News vs. Porto - Injuries, Suspensions & Squad","url":"https://www.thisisanfield.com/2026/12/liverpool-fc-team-news-vs-porto-injuries-suspensions-available-squad/","snippet":null},{"category":"transfers","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Liverpool transfer news as Giorgi Mamardashvili decision made amid $65M move","url":"https://www.liverpool.com/liverpool-fc-news/transfer-news/giorgi-mamardashvili-exit-jarell-quansah-35029165","snippet":null},{"category":"transfers","domain":"skysports.com","source":"Sky Sports","tier":1,"freshness":"1 day ago","title":"Liverpool transfer news, rumours and gossip: Live updates and latest on deals, signings, loans and contracts","url":"https://www.skysports.com/football/live-blog/13025501/liverpool-latest-van-dijk-hints-at-extending-anfield-contract","snippet":null},{"category":"latest","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Liverpool forced to take major Champions League risk as Andoni Iraola left with no choice","url":"https://www.liverpool.com/liverpool-fc-news/features/andoni-iraola-champions-league-porto-35024647.amp","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Andoni Iraola's injury warning to Liverpool's rivals in Porto team hint","url":"https://www.liverpool.com/liverpool-fc-news/features/andoni-iraolas-injury-warning-liverpools-35031329","snippet":null},{"category":"transfers","domain":"sportsmole.co.uk","source":"Sports Mole","tier":2,"freshness":"13 hours ago","title":"Liverpool transfer news: Reds 'increasingly likely' to bring £50m defender back to Anfield","url":"https://www.sportsmole.co.uk/football/liverpool/transfer-talk/news/gbp50m-addition-liverpool-increasingly-likely-to-sign-england-international_610812.html","snippet":null},{"category":"latest","domain":"football365.com","source":"Football365","tier":2,"freshness":"13 hours ago","title":"Gerrard tells Iraola to break up Liverpool duo after 'game too far' with 19y/o to benefit","url":"https://www.football365.com/news/steven-gerrard-alexis-mac-allister-dominik-szoboszlai","snippet":null},{"category":"team-news","domain":"sportsmole.co.uk","source":"Sports Mole","tier":2,"freshness":"1 day ago","title":"Team News: Liverpool vs. Porto injury, suspension list, predicted XIs - Sports Mole","url":"https://www.sportsmole.co.uk/football/liverpool/champions-league/team-news/liverpool-vs-porto-injury-suspension-list-predicted-xis_610737.html","snippet":null},{"category":"transfers","domain":"football365.com","source":"Football365","tier":2,"freshness":"13 hours ago","title":"Liverpool choose top priority January signing as most likely next transfer for one main reason","url":"https://www.football365.com/news/liverpool-choose-top-priority-january-signing-most-likely-next-transfer-one-reason","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"1 day ago","title":"Liverpool handed major injury boost before Porto as two players return to training","url":"https://www.liverpool.com/liverpool-fc-news/features/cody-gakpo-jeremie-frimpong-training-35028539","snippet":null}],"INSIDERS":[{"journalist":"romano","title":"Door remains open for world-class star to join Liverpool","source":"LiveScore","freshness":"13 hours ago","url":"https://www.livescore.com/en/news/football/premier-league/door-remains-open-for-world-class-star-to-join-liverpool-anfieldwatch/"},{"journalist":"romano","title":"Tuesday 08th Liverpool Daily News - LiveScore Daily News","source":"LiveScore","freshness":"1 day ago","url":"https://www.livescore.com/en/news/football/team/liverpool/daily/tuesday-liverpool-daily-news-20261208/"},{"journalist":"plettenberg","title":"Plettenberg: Liverpool 'desperate' for Ngumoha to sign new deal","source":"Empire of the Kop","freshness":"13 hours ago","url":"https://www.empireofthekop.com/2026/12/09/liverpool-desperate-for-anfield-star-to-sign-new-contract/"},{"journalist":"plettenberg","title":"Liverpool transfer news as Trent Alexander-Arnold twist emerges amid Rio Ngumoha move","source":"Liverpool.com","freshness":"4 days ago","url":"https://www.liverpool.com/liverpool-fc-news/transfer-news/trent-alexander-arnold-rio-ngumoha-35010795.amp"},{"journalist":"plettenberg","title":"Journalist: Liverpool star set to stay despite recent transfer rumours","source":"Anfield Index","freshness":"4 days ago","url":"https://anfieldindex.com/103976/journalist-liverpool-star-set-to-stay-despite-recent-transfer-rumours.html"}],"JOURNALISTS":[{"key":"romano","name":"Fabrizio Romano","handle":"FabrizioRomano","outlet":"Transfer reporter"},{"key":"ornstein","name":"David Ornstein","handle":"David_Ornstein","outlet":"The Athletic"},{"key":"plettenberg","name":"Florian Plettenberg","handle":"Plettigoal","outlet":"Sky Sport Germany"}],"SQUAD_META":[{"key":"first","label":"First team","competition":"Premier League · UEFA Champions League","ground":"Anfield","manager":"Andoni Iraola","managerRole":"Head coach","blurb":"The senior squad at Anfield — shirt numbers and positions as listed by the sports data feed."},{"key":"u21","label":"Under-21s","competition":"Premier League 2","ground":"The Academy, Kirkby","manager":"Rob Page","managerRole":"Manager","blurb":"The club's reserve and senior youth side, the top step of the Academy pathway below the first team."},{"key":"u18","label":"Under-18s","competition":"U18 Premier League · FA Youth Cup","ground":"The Academy, Kirkby","manager":"Simon Wiles","managerRole":"Manager","blurb":"The Academy's under-18 side, where the next generation of first-team players is coming through."}],"POSITION_GROUPS":[{"key":"goalkeeper","label":"Goalkeepers","singular":"Goalkeeper"},{"key":"defender","label":"Defenders","singular":"Defender"},{"key":"midfielder","label":"Midfielders","singular":"Midfielder"},{"key":"forward","label":"Forwards","singular":"Forward"}],"PLAYERS":[{"squad":"first","positionGroup":"goalkeeper","name":"Alisson","shirtNumber":1},{"squad":"first","positionGroup":"goalkeeper","name":"Armin Pecsi","shirtNumber":41},{"squad":"first","positionGroup":"goalkeeper","name":"Freddie Woodman","shirtNumber":28},{"squad":"first","positionGroup":"goalkeeper","name":"Giorgi Mamardashvili","shirtNumber":25},{"squad":"first","positionGroup":"goalkeeper","name":"Harvey Davies","shirtNumber":95},{"squad":"first","positionGroup":"goalkeeper","name":"Lucca Kiaba Brughmans","shirtNumber":null},{"squad":"first","positionGroup":"goalkeeper","name":"Vitezslav Jaros","shirtNumber":56},{"squad":"first","positionGroup":"defender","name":"Amara Nallo","shirtNumber":65},{"squad":"first","positionGroup":"defender","name":"Calvin Ramsay","shirtNumber":47},{"squad":"first","positionGroup":"defender","name":"Conor Bradley","shirtNumber":12},{"squad":"first","positionGroup":"defender","name":"Giovanni Leoni","shirtNumber":15},{"squad":"first","positionGroup":"defender","name":"Jeremie Frimpong","shirtNumber":30},{"squad":"first","positionGroup":"defender","name":"Jeremy Jacquet","shirtNumber":5},{"squad":"first","positionGroup":"defender","name":"Joe Gomez","shirtNumber":2},{"squad":"first","positionGroup":"defender","name":"Kostas Tsimikas","shirtNumber":21},{"squad":"first","positionGroup":"defender","name":"Luke Chambers","shirtNumber":44},{"squad":"first","positionGroup":"defender","name":"Milos Kerkez","shirtNumber":6},{"squad":"first","positionGroup":"defender","name":"Ronald Araujo","shirtNumber":33},{"squad":"first","positionGroup":"defender","name":"Virgil Van Dijk","shirtNumber":4},{"squad":"first","positionGroup":"defender","name":"Wellity Omoruyi","shirtNumber":92},{"squad":"first","positionGroup":"midfielder","name":"Alexis Mac Allister","shirtNumber":10},{"squad":"first","positionGroup":"midfielder","name":"Dominik Szoboszlai","shirtNumber":8},{"squad":"first","positionGroup":"midfielder","name":"Florian Wirtz","shirtNumber":7},{"squad":"first","positionGroup":"midfielder","name":"Harvey Elliott","shirtNumber":19},{"squad":"first","positionGroup":"midfielder","name":"James McConnell","shirtNumber":53},{"squad":"first","positionGroup":"midfielder","name":"Lewis Koumas","shirtNumber":67},{"squad":"first","positionGroup":"midfielder","name":"Michael Laffey","shirtNumber":94},{"squad":"first","positionGroup":"midfielder","name":"Ryan Gravenberch","shirtNumber":38},{"squad":"first","positionGroup":"midfielder","name":"Treymaurice Nyoni","shirtNumber":42},{"squad":"first","positionGroup":"midfielder","name":"Wataru Endo","shirtNumber":3},{"squad":"first","positionGroup":"forward","name":"Alexander Isak","shirtNumber":9},{"squad":"first","positionGroup":"forward","name":"Bradley Barcola","shirtNumber":29},{"squad":"first","positionGroup":"forward","name":"Cody Gakpo","shirtNumber":18},{"squad":"first","positionGroup":"forward","name":"Federico Chiesa","shirtNumber":14},{"squad":"first","positionGroup":"forward","name":"Hugo Ekitike","shirtNumber":22},{"squad":"first","positionGroup":"forward","name":"Jayden Danns","shirtNumber":76},{"squad":"first","positionGroup":"forward","name":"Josh Sonni-Lambie","shirtNumber":82},{"squad":"first","positionGroup":"forward","name":"Rio Ngumoha","shirtNumber":73},{"squad":"first","positionGroup":"forward","name":"Victor Munoz","shirtNumber":23},{"squad":"u21","positionGroup":"goalkeeper","name":"Harvey Davies","shirtNumber":null},{"squad":"u21","positionGroup":"goalkeeper","name":"Bailey Hall","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Mor Talla Ndiaye","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Wellity Lucky","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Amara Nallo","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Noah Adekoya","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Prince Kobe Cisse","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Luke Chambers","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Owen Beck","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Isaac Mabaya","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Lucas Pitt","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Clae Ewing","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Alvin Ayman","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"DJ Esdaille","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Michael Laffey","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Ben Trueman","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Fola Onanuga","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Oliver O’Connor","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Joe Upton","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Patrik Farkas","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Jay Spearing","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Will Wright","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Josh Abe","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Kaide Gordon","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Josh Sonni-Lambie","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Joe Bradshaw","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"James Hilditch","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"Noah Evans","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"Matty Wright","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Dara Jikiemi","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Lucas Clarke","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Harvey Owen","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Harry Moran","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Cam Williams","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Lenix Conde","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Cian Powney Wain","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Joseph Dixon","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Shadrach Ekiugbo","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Japhecht Izekor Garan","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Isaiah Garin","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Charlie Huth","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Luca Eden","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Hayden Murray-Holme","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Erik Farkas","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"AJ Yeguo","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Ryan Cowley","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Ellis Hickman","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Charlie Phillips","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"La’more Lee Forrester","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Finn Inglethorpe","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Zak Coxon","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Max Hawkins","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Daniel Majekodunmi","shirtNumber":null}]};
+      var FALLBACK = {"NEXT_MATCH_ISO":"2026-12-09T20:00:00.000Z","RESULTS":[{"home":"Chelsea","away":"Liverpool","score":"3-0","competition":"Premier League","outcome":"L","reportUrl":"https://www.espn.com/soccer/report/_/gameId/401879213","statsUrl":"https://www.espn.com/soccer/matchstats/_/gameId/401879213"},{"home":"Liverpool","away":"Sunderland","score":"2-1","competition":"Premier League","outcome":"W","reportUrl":"https://www.espn.com/soccer/report/_/gameId/401879219","statsUrl":"https://www.espn.com/soccer/matchstats/_/gameId/401879219"},{"home":"Everton","away":"Liverpool","score":"1-1","competition":"Premier League","outcome":"D","reportUrl":"https://www.espn.com/soccer/report/_/gameId/401879229","statsUrl":"https://www.espn.com/soccer/matchstats/_/gameId/401879229"},{"home":"Liverpool","away":"Chelsea","score":"1-1","competition":"EFL Cup","outcome":"W","reportUrl":"https://www.espn.com/soccer/report/_/gameId/401921842","statsUrl":"https://www.espn.com/soccer/matchstats/_/gameId/401921842"}],"FIXTURES":[{"home":"Liverpool","away":"Leeds United","competition":"Premier League","startsAt":"2026-12-12T15:00:00.000Z"}],"STANDINGS":[{"position":1,"team":"Arsenal","played":14,"won":9,"drawn":4,"lost":1,"goalDifference":10,"points":31},{"position":2,"team":"Manchester City","played":14,"won":8,"drawn":3,"lost":3,"goalDifference":10,"points":27},{"position":3,"team":"Liverpool","played":14,"won":7,"drawn":4,"lost":3,"goalDifference":6,"points":25},{"position":4,"team":"Brighton & Hove Albion","played":14,"won":7,"drawn":3,"lost":4,"goalDifference":16,"points":24},{"position":5,"team":"Leeds United","played":14,"won":6,"drawn":5,"lost":3,"goalDifference":7,"points":23},{"position":6,"team":"Brentford","played":14,"won":5,"drawn":7,"lost":2,"goalDifference":13,"points":22},{"position":7,"team":"Chelsea","played":14,"won":7,"drawn":1,"lost":6,"goalDifference":3,"points":22},{"position":8,"team":"AFC Bournemouth","played":14,"won":6,"drawn":4,"lost":4,"goalDifference":3,"points":22},{"position":9,"team":"Hull City","played":14,"won":5,"drawn":6,"lost":3,"goalDifference":5,"points":21},{"position":10,"team":"Tottenham Hotspur","played":14,"won":5,"drawn":5,"lost":4,"goalDifference":3,"points":20},{"position":11,"team":"Aston Villa","played":14,"won":4,"drawn":7,"lost":3,"goalDifference":-2,"points":19},{"position":12,"team":"Newcastle United","played":14,"won":5,"drawn":4,"lost":5,"goalDifference":-2,"points":19},{"position":13,"team":"Everton","played":14,"won":4,"drawn":6,"lost":4,"goalDifference":-3,"points":18},{"position":14,"team":"Coventry City","played":14,"won":5,"drawn":0,"lost":9,"goalDifference":-11,"points":15},{"position":15,"team":"Nottingham Forest","played":14,"won":3,"drawn":5,"lost":6,"goalDifference":-5,"points":14},{"position":16,"team":"Fulham","played":14,"won":2,"drawn":7,"lost":5,"goalDifference":-3,"points":13},{"position":17,"team":"Ipswich Town","played":14,"won":3,"drawn":3,"lost":8,"goalDifference":-10,"points":12},{"position":18,"team":"Sunderland","played":14,"won":3,"drawn":3,"lost":8,"goalDifference":-11,"points":12},{"position":19,"team":"Manchester United","played":14,"won":2,"drawn":5,"lost":7,"goalDifference":-12,"points":11},{"position":20,"team":"Crystal Palace","played":14,"won":2,"drawn":2,"lost":10,"goalDifference":-17,"points":8}],"COMP_STATS":[{"label":"Premier League","played":14,"won":7,"drawn":4,"lost":3,"goalsFor":21,"goalsAgainst":15,"goalDifference":6,"cleanSheets":5,"points":25,"position":3,"note":null,"form":"LWDWW","homePlayed":7,"homeWon":3,"homeDrawn":2,"homeLost":2,"awayPlayed":7,"awayWon":4,"awayDrawn":2,"awayLost":1},{"label":"Champions League","played":5,"won":4,"drawn":0,"lost":1,"goalsFor":17,"goalsAgainst":10,"goalDifference":7,"cleanSheets":1,"points":12,"position":5,"note":null,"form":"WLWWW","homePlayed":2,"homeWon":2,"homeDrawn":0,"homeLost":0,"awayPlayed":3,"awayWon":2,"awayDrawn":0,"awayLost":1},{"label":"EFL Cup","played":2,"won":2,"drawn":0,"lost":0,"goalsFor":4,"goalsAgainst":2,"goalDifference":2,"cleanSheets":0,"points":null,"position":null,"note":"Through to the quarter-finals","form":"WW","homePlayed":2,"homeWon":2,"homeDrawn":0,"homeLost":0,"awayPlayed":0,"awayWon":0,"awayDrawn":0,"awayLost":0}],"ARTICLES":[{"category":"latest","domain":"livescore.com","source":"LiveScore","tier":2,"freshness":"1 day ago","title":"Tuesday 08th Liverpool Daily News - LiveScore Daily News","url":"https://www.livescore.com/en/news/football/team/liverpool/daily/tuesday-liverpool-daily-news-20261208/","snippet":"Tuesday 08th Liverpool Daily News - LiveScore Daily News Liverpool have been drawn away to Nottingham Forest in the FA Cup third round, with ties due to be played over the weekend of 9-10 January 2027, while Fabrizio Romano says Rio…"},{"category":"match","domain":"anfieldindex.com","source":"Anfield Index","tier":2,"freshness":"2 days ago","title":"Liverpool Must Bounce Back as Porto Visit Anfield","url":"https://anfieldindex.com/104038/liverpool-must-bounce-back-as-porto-visit-anfield.html","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"How to watch Liverpool vs Porto in US and UK - TV channel, live stream, team news","url":"https://www.liverpool.com/liverpool-fc-news/features/porto-champions-league-live-stream-35029642.amp","snippet":null},{"category":"team-news","domain":"thisisanfield.com","source":"This Is Anfield","tier":2,"freshness":"13 hours ago","title":"Liverpool Team News vs. Porto - Injuries, Suspensions & Squad","url":"https://www.thisisanfield.com/2026/12/liverpool-fc-team-news-vs-porto-injuries-suspensions-available-squad/","snippet":null},{"category":"transfers","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Liverpool transfer news as Giorgi Mamardashvili decision made amid $65M move","url":"https://www.liverpool.com/liverpool-fc-news/transfer-news/giorgi-mamardashvili-exit-jarell-quansah-35029165","snippet":null},{"category":"transfers","domain":"skysports.com","source":"Sky Sports","tier":1,"freshness":"1 day ago","title":"Liverpool transfer news, rumours and gossip: Live updates and latest on deals, signings, loans and contracts","url":"https://www.skysports.com/football/live-blog/13025501/liverpool-latest-van-dijk-hints-at-extending-anfield-contract","snippet":null},{"category":"latest","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Liverpool forced to take major Champions League risk as Andoni Iraola left with no choice","url":"https://www.liverpool.com/liverpool-fc-news/features/andoni-iraola-champions-league-porto-35024647.amp","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"13 hours ago","title":"Andoni Iraola's injury warning to Liverpool's rivals in Porto team hint","url":"https://www.liverpool.com/liverpool-fc-news/features/andoni-iraolas-injury-warning-liverpools-35031329","snippet":null},{"category":"transfers","domain":"sportsmole.co.uk","source":"Sports Mole","tier":2,"freshness":"13 hours ago","title":"Liverpool transfer news: Reds 'increasingly likely' to bring £50m defender back to Anfield","url":"https://www.sportsmole.co.uk/football/liverpool/transfer-talk/news/gbp50m-addition-liverpool-increasingly-likely-to-sign-england-international_610812.html","snippet":null},{"category":"latest","domain":"football365.com","source":"Football365","tier":2,"freshness":"13 hours ago","title":"Gerrard tells Iraola to break up Liverpool duo after 'game too far' with 19y/o to benefit","url":"https://www.football365.com/news/steven-gerrard-alexis-mac-allister-dominik-szoboszlai","snippet":null},{"category":"team-news","domain":"sportsmole.co.uk","source":"Sports Mole","tier":2,"freshness":"1 day ago","title":"Team News: Liverpool vs. Porto injury, suspension list, predicted XIs - Sports Mole","url":"https://www.sportsmole.co.uk/football/liverpool/champions-league/team-news/liverpool-vs-porto-injury-suspension-list-predicted-xis_610737.html","snippet":null},{"category":"transfers","domain":"football365.com","source":"Football365","tier":2,"freshness":"13 hours ago","title":"Liverpool choose top priority January signing as most likely next transfer for one main reason","url":"https://www.football365.com/news/liverpool-choose-top-priority-january-signing-most-likely-next-transfer-one-reason","snippet":null},{"category":"team-news","domain":"liverpool.com","source":"Liverpool.com","tier":2,"freshness":"1 day ago","title":"Liverpool handed major injury boost before Porto as two players return to training","url":"https://www.liverpool.com/liverpool-fc-news/features/cody-gakpo-jeremie-frimpong-training-35028539","snippet":null}],"INSIDERS":[{"journalist":"romano","title":"Door remains open for world-class star to join Liverpool","source":"LiveScore","freshness":"13 hours ago","url":"https://www.livescore.com/en/news/football/premier-league/door-remains-open-for-world-class-star-to-join-liverpool-anfieldwatch/"},{"journalist":"romano","title":"Tuesday 08th Liverpool Daily News - LiveScore Daily News","source":"LiveScore","freshness":"1 day ago","url":"https://www.livescore.com/en/news/football/team/liverpool/daily/tuesday-liverpool-daily-news-20261208/"},{"journalist":"plettenberg","title":"Plettenberg: Liverpool 'desperate' for Ngumoha to sign new deal","source":"Empire of the Kop","freshness":"13 hours ago","url":"https://www.empireofthekop.com/2026/12/09/liverpool-desperate-for-anfield-star-to-sign-new-contract/"},{"journalist":"plettenberg","title":"Liverpool transfer news as Trent Alexander-Arnold twist emerges amid Rio Ngumoha move","source":"Liverpool.com","freshness":"4 days ago","url":"https://www.liverpool.com/liverpool-fc-news/transfer-news/trent-alexander-arnold-rio-ngumoha-35010795.amp"},{"journalist":"plettenberg","title":"Journalist: Liverpool star set to stay despite recent transfer rumours","source":"Anfield Index","freshness":"4 days ago","url":"https://anfieldindex.com/103976/journalist-liverpool-star-set-to-stay-despite-recent-transfer-rumours.html"}],"JOURNALISTS":[{"key":"romano","name":"Fabrizio Romano","handle":"FabrizioRomano","outlet":"Transfer reporter"},{"key":"ornstein","name":"David Ornstein","handle":"David_Ornstein","outlet":"The Athletic"},{"key":"plettenberg","name":"Florian Plettenberg","handle":"Plettigoal","outlet":"Sky Sport Germany"}],"SQUAD_META":[{"key":"first","label":"First team","competition":"Premier League · UEFA Champions League","ground":"Anfield","manager":"Andoni Iraola","managerRole":"Head coach","blurb":"The senior squad at Anfield — shirt numbers and positions as listed by the sports data feed."},{"key":"u21","label":"Under-21s","competition":"Premier League 2","ground":"The Academy, Kirkby","manager":"Rob Page","managerRole":"Manager","blurb":"The club's reserve and senior youth side, the top step of the Academy pathway below the first team."},{"key":"u18","label":"Under-18s","competition":"U18 Premier League · FA Youth Cup","ground":"The Academy, Kirkby","manager":"Simon Wiles","managerRole":"Manager","blurb":"The Academy's under-18 side, where the next generation of first-team players is coming through."}],"POSITION_GROUPS":[{"key":"goalkeeper","label":"Goalkeepers","singular":"Goalkeeper"},{"key":"defender","label":"Defenders","singular":"Defender"},{"key":"midfielder","label":"Midfielders","singular":"Midfielder"},{"key":"forward","label":"Forwards","singular":"Forward"}],"PLAYERS":[{"squad":"first","positionGroup":"goalkeeper","name":"Alisson","shirtNumber":1},{"squad":"first","positionGroup":"goalkeeper","name":"Armin Pecsi","shirtNumber":41},{"squad":"first","positionGroup":"goalkeeper","name":"Freddie Woodman","shirtNumber":28},{"squad":"first","positionGroup":"goalkeeper","name":"Giorgi Mamardashvili","shirtNumber":25},{"squad":"first","positionGroup":"goalkeeper","name":"Harvey Davies","shirtNumber":95},{"squad":"first","positionGroup":"goalkeeper","name":"Lucca Kiaba Brughmans","shirtNumber":null},{"squad":"first","positionGroup":"goalkeeper","name":"Vitezslav Jaros","shirtNumber":56},{"squad":"first","positionGroup":"defender","name":"Amara Nallo","shirtNumber":65},{"squad":"first","positionGroup":"defender","name":"Calvin Ramsay","shirtNumber":47},{"squad":"first","positionGroup":"defender","name":"Conor Bradley","shirtNumber":12},{"squad":"first","positionGroup":"defender","name":"Giovanni Leoni","shirtNumber":15},{"squad":"first","positionGroup":"defender","name":"Jeremie Frimpong","shirtNumber":30},{"squad":"first","positionGroup":"defender","name":"Jeremy Jacquet","shirtNumber":5},{"squad":"first","positionGroup":"defender","name":"Joe Gomez","shirtNumber":2},{"squad":"first","positionGroup":"defender","name":"Kostas Tsimikas","shirtNumber":21},{"squad":"first","positionGroup":"defender","name":"Luke Chambers","shirtNumber":44},{"squad":"first","positionGroup":"defender","name":"Milos Kerkez","shirtNumber":6},{"squad":"first","positionGroup":"defender","name":"Ronald Araujo","shirtNumber":33},{"squad":"first","positionGroup":"defender","name":"Virgil Van Dijk","shirtNumber":4},{"squad":"first","positionGroup":"defender","name":"Wellity Omoruyi","shirtNumber":92},{"squad":"first","positionGroup":"midfielder","name":"Alexis Mac Allister","shirtNumber":10},{"squad":"first","positionGroup":"midfielder","name":"Dominik Szoboszlai","shirtNumber":8},{"squad":"first","positionGroup":"midfielder","name":"Florian Wirtz","shirtNumber":7},{"squad":"first","positionGroup":"midfielder","name":"Harvey Elliott","shirtNumber":19},{"squad":"first","positionGroup":"midfielder","name":"James McConnell","shirtNumber":53},{"squad":"first","positionGroup":"midfielder","name":"Lewis Koumas","shirtNumber":67},{"squad":"first","positionGroup":"midfielder","name":"Michael Laffey","shirtNumber":94},{"squad":"first","positionGroup":"midfielder","name":"Ryan Gravenberch","shirtNumber":38},{"squad":"first","positionGroup":"midfielder","name":"Treymaurice Nyoni","shirtNumber":42},{"squad":"first","positionGroup":"midfielder","name":"Wataru Endo","shirtNumber":3},{"squad":"first","positionGroup":"forward","name":"Alexander Isak","shirtNumber":9},{"squad":"first","positionGroup":"forward","name":"Bradley Barcola","shirtNumber":29},{"squad":"first","positionGroup":"forward","name":"Cody Gakpo","shirtNumber":18},{"squad":"first","positionGroup":"forward","name":"Federico Chiesa","shirtNumber":14},{"squad":"first","positionGroup":"forward","name":"Hugo Ekitike","shirtNumber":22},{"squad":"first","positionGroup":"forward","name":"Jayden Danns","shirtNumber":76},{"squad":"first","positionGroup":"forward","name":"Josh Sonni-Lambie","shirtNumber":82},{"squad":"first","positionGroup":"forward","name":"Rio Ngumoha","shirtNumber":73},{"squad":"first","positionGroup":"forward","name":"Victor Munoz","shirtNumber":23},{"squad":"u21","positionGroup":"goalkeeper","name":"Harvey Davies","shirtNumber":null},{"squad":"u21","positionGroup":"goalkeeper","name":"Bailey Hall","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Mor Talla Ndiaye","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Wellity Lucky","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Amara Nallo","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Noah Adekoya","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Prince Kobe Cisse","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Luke Chambers","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Owen Beck","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Isaac Mabaya","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Lucas Pitt","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Clae Ewing","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"Alvin Ayman","shirtNumber":null},{"squad":"u21","positionGroup":"defender","name":"DJ Esdaille","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Michael Laffey","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Ben Trueman","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Fola Onanuga","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Oliver O’Connor","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Joe Upton","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Patrik Farkas","shirtNumber":null},{"squad":"u21","positionGroup":"midfielder","name":"Jay Spearing","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Will Wright","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Josh Abe","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Kaide Gordon","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Josh Sonni-Lambie","shirtNumber":null},{"squad":"u21","positionGroup":"forward","name":"Joe Bradshaw","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"James Hilditch","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"Noah Evans","shirtNumber":null},{"squad":"u18","positionGroup":"goalkeeper","name":"Matty Wright","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Dara Jikiemi","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Lucas Clarke","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Harvey Owen","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Harry Moran","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Cam Williams","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Lenix Conde","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Cian Powney Wain","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Joseph Dixon","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Shadrach Ekiugbo","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Japhecht Izekor Garan","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Isaiah Garin","shirtNumber":null},{"squad":"u18","positionGroup":"defender","name":"Charlie Huth","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Luca Eden","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Hayden Murray-Holme","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Erik Farkas","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"AJ Yeguo","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Ryan Cowley","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Ellis Hickman","shirtNumber":null},{"squad":"u18","positionGroup":"midfielder","name":"Charlie Phillips","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"La’more Lee Forrester","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Finn Inglethorpe","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Zak Coxon","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Max Hawkins","shirtNumber":null},{"squad":"u18","positionGroup":"forward","name":"Daniel Majekodunmi","shirtNumber":null}]};
 
       var ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
       var ESPN_V2 = "https://site.api.espn.com/apis/v2/sports/soccer/";
@@ -590,6 +638,15 @@
       }
 
       /* ---------------- fixtures, results, season ---------------- */
+      function pickEventLink(links, relName) {
+        if (!links) return "";
+        for (var i = 0; i < links.length; i++) {
+          var l = links[i];
+          var rel = l.rel || [];
+          if (rel.indexOf(relName) >= 0 && rel.indexOf("desktop") >= 0 && rel.indexOf("event") >= 0 && /^https?:/.test(l.href || "")) return l.href;
+        }
+        return "";
+      }
       function parseEspnEvent(e, league) {
         var comp = (e.competitions || [])[0] || {};
         var competitors = comp.competitors || [];
@@ -615,7 +672,9 @@
           outcome = lfcScore > oppScore || (lfcScore === oppScore && lfcWon) ? "W"
             : lfcScore < oppScore || (lfcScore === oppScore && oppWon) ? "L" : "D";
         }
+        var eventId = e.id || comp.id || "";
         return {
+          id: eventId,
           home: home.name, away: away.name,
           homeScore: home.score, awayScore: away.score,
           competition: league.label, compShort: league.short,
@@ -623,7 +682,10 @@
           inProgress: status.state === "in",
           statusDetail: status.shortDetail || status.detail || "",
           outcome: outcome,
-          venue: (comp.venue && comp.venue.fullName) || ""
+          venue: (comp.venue && comp.venue.fullName) || "",
+          matchUrl: pickEventLink(e.links, "summary") || (eventId ? "https://www.espn.com/soccer/match/_/gameId/" + eventId : ""),
+          reportUrl: pickEventLink(e.links, "recap") || (eventId ? "https://www.espn.com/soccer/report/_/gameId/" + eventId : ""),
+          statsUrl: pickEventLink(e.links, "stats") || (eventId ? "https://www.espn.com/soccer/matchstats/_/gameId/" + eventId : "")
         };
       }
       function loadSchedules() {
@@ -836,6 +898,7 @@
       }
 
       /* ---------------- rendering: results & fixtures ---------------- */
+      var extIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
       function renderBand() {
         var rl = $("resultsList");
         if (state.results.length) {
@@ -843,9 +906,18 @@
             var line = (m.homeScore != null && m.awayScore != null)
               ? esc(m.home) + " " + m.homeScore + "–" + m.awayScore + " " + esc(m.away)
               : esc(m.home) + " v " + esc(m.away);
-            return '<li><span class="outcome ' + esc(m.outcome || "D") + '">' + esc(m.outcome || "–") + '</span>' +
-              '<span class="match">' + line + '</span>' +
-              '<span class="comp">' + esc(m.compShort || m.competition) + "</span></li>";
+            var matchName = m.home + " v " + m.away;
+            var links = "";
+            if (m.reportUrl || m.statsUrl) {
+              links = '<span class="result-links">' +
+                (m.reportUrl ? '<a href="' + esc(m.reportUrl) + '" target="_blank" rel="noreferrer" aria-label="Match report: ' + esc(matchName) + '">Report ' + extIcon + "</a>" : "") +
+                (m.statsUrl ? '<a href="' + esc(m.statsUrl) + '" target="_blank" rel="noreferrer" aria-label="Match stats: ' + esc(matchName) + '">Stats ' + extIcon + "</a>" : "") +
+                "</span>";
+            }
+            return '<li class="result"><span class="outcome ' + esc(m.outcome || "D") + '">' + esc(m.outcome || "–") + '</span>' +
+              '<span class="result-main"><span class="result-top"><span class="match">' + line + '</span>' +
+              '<span class="comp">' + esc(m.compShort || m.competition) + "</span></span>" +
+              links + "</span></li>";
           }).join("");
         } else {
           rl.innerHTML = '<li class="none">No recent results from the feed yet.</li>';
@@ -860,6 +932,113 @@
         } else {
           fl.innerHTML = '<li class="none">No upcoming fixtures from the feed yet.</li>';
         }
+      }
+
+      /* ---------------- rendering: build-up ticker ---------------- */
+      function normTeam(name) {
+        return String(name || "").toLowerCase().replace(/\b(fc|afc|united utd)\b/g, "").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+      }
+      function teamMatches(a, b) {
+        var na = normTeam(a), nb = normTeam(b);
+        if (!na || !nb) return false;
+        return na === nb || na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0 ||
+          na.replace(/ united$/, "") === nb.replace(/ united$/, "");
+      }
+      function findStanding(name) {
+        var rows = state.standings || FALLBACK.STANDINGS || [];
+        for (var i = 0; i < rows.length; i++) if (teamMatches(rows[i].team, name)) return rows[i];
+        return null;
+      }
+      function buildTickerItems() {
+        var items = [];
+        var m = state.nextMatch;
+        if (!m) return items;
+        var opp = /liverpool/i.test(m.home) ? m.away : m.home;
+        var lfcHome = /liverpool/i.test(m.home);
+        items.push({ tag: "Next up", text: m.home + " v " + m.away + " · " + (m.competition || "") + " · " + fmtKickoff(m.startsAt) + (m.venue ? " · " + m.venue : "") });
+        var ms = new Date(m.startsAt).getTime() - Date.now();
+        if (ms > 0) {
+          var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), mi = Math.floor(ms % 3600000 / 60000);
+          items.push({ tag: "Countdown", text: "Kick-off in " + (d > 0 ? d + (d === 1 ? " day " : " days ") : "") + h + " hrs " + mi + " mins" });
+        } else if (state.liveScore && state.liveScore.inProgress) {
+          items.push({ tag: "Live", text: "It's under way: " + state.liveScore.home + " " + feedInt(state.liveScore.homeScore, 0) + "–" + feedInt(state.liveScore.awayScore, 0) + " " + state.liveScore.away });
+        }
+        /* Match-up: league positions & records, when both sides are in the table */
+        var lfcRow = findStanding("Liverpool");
+        var oppRow = findStanding(opp);
+        if (lfcRow && oppRow && /premier league/i.test(m.competition || "")) {
+          items.push({ tag: "Match-up", text: "League: Liverpool " + ordinal(lfcRow.position) + " on " + lfcRow.points + " pts · " + opp + " " + ordinal(oppRow.position) + " on " + oppRow.points + " pts — " + Math.abs(lfcRow.points - oppRow.points) + (Math.abs(lfcRow.points - oppRow.points) === 1 ? " point" : " points") + " between them" });
+          items.push({ tag: "Match-up", text: opp + " record: P" + oppRow.played + " W" + oppRow.won + " D" + oppRow.drawn + " L" + oppRow.lost + ", goal difference " + (oppRow.goalDifference > 0 ? "+" + oppRow.goalDifference : oppRow.goalDifference) });
+          items.push({ tag: "Match-up", text: "Liverpool record: P" + lfcRow.played + " W" + lfcRow.won + " D" + lfcRow.drawn + " L" + lfcRow.lost + ", goal difference " + (lfcRow.goalDifference > 0 ? "+" + lfcRow.goalDifference : lfcRow.goalDifference) });
+        }
+        /* Liverpool's record in this competition, incl. home/away split */
+        var cs = null;
+        (state.compStats || []).forEach(function (s) { if ((m.compShort && s.label === m.compShort) || s.label === m.competition) cs = s; });
+        if (cs && cs.played) {
+          items.push({ tag: "Form guide", text: "Liverpool in the " + cs.label + ": P" + cs.played + " W" + cs.won + " D" + cs.drawn + " L" + cs.lost + " · " + cs.goalsFor + " scored, " + cs.goalsAgainst + " conceded · " + cs.cleanSheets + " clean sheets" });
+          if (lfcHome && cs.homePlayed) items.push({ tag: "At Anfield", text: "Home record in the " + cs.label + ": P" + cs.homePlayed + " W" + cs.homeWon + " D" + cs.homeDrawn + " L" + cs.homeLost });
+          if (!lfcHome && cs.awayPlayed) items.push({ tag: "On the road", text: "Away record in the " + cs.label + ": P" + cs.awayPlayed + " W" + cs.awayWon + " D" + cs.awayDrawn + " L" + cs.awayLost });
+          if (cs.form) items.push({ tag: "Form", text: "Recent form (" + cs.label + ", oldest first): " + cs.form.split("").slice(-5).join(" · ") });
+        }
+        /* Last time out */
+        if (state.results.length) {
+          var last = state.results[0];
+          if (last.homeScore != null && last.awayScore != null) {
+            items.push({ tag: "Last time out", text: last.home + " " + last.homeScore + "–" + last.awayScore + " " + last.away + " (" + (last.compShort || last.competition) + ")" });
+          }
+        }
+        /* Team updates for THIS match only: headlines about the next
+           opponent first, then general Liverpool team news. Anything
+           naming a different opponent (e.g. the previous match's) is
+           left out — it belongs to that game, not this build-up. */
+        var seen = {}, updates = [];
+        var oppKey = opp ? opp.toLowerCase().replace(/^fc /, "").split(" ")[0] : "";
+        var others = {};
+        function noteOther(name) {
+          var k = String(name || "").toLowerCase().replace(/^fc /, "").split(" ")[0];
+          if (k && k.length > 2 && k !== "liverpool" && k !== oppKey) others[k] = 1;
+        }
+        state.results.forEach(function (r) { noteOther(r.home); noteOther(r.away); });
+        state.fixtures.forEach(function (f) { noteOther(f.home); noteOther(f.away); });
+        (state.standings || []).forEach(function (r) { noteOther(r.team); });
+        (state.articles || []).forEach(function (a) {
+          var mm = (a.title || "").match(/(?:vs\.?|against|before)\s+([A-Z][A-Za-z]+)/) || (a.title || "").match(/([A-Z][A-Za-z]+)\s+visit/i);
+          if (mm) noteOther(mm[1]);
+        });
+        function aboutOther(title) {
+          var t = " " + String(title || "").toLowerCase() + " ";
+          return Object.keys(others).some(function (k) { return t.indexOf(" " + k) >= 0 || t.indexOf(k + " ") >= 0 || t.indexOf(k + "'") >= 0; });
+        }
+        var arts = state.articles || [];
+        arts.forEach(function (a) { if (oppKey && a.title && a.title.toLowerCase().indexOf(oppKey) >= 0 && !aboutOther(a.title)) updates.push(a); });
+        arts.forEach(function (a) { if (a.category === "team-news" && !aboutOther(a.title)) updates.push(a); });
+        arts.forEach(function (a) { if (!aboutOther(a.title)) updates.push(a); });
+        updates.forEach(function (a) {
+          if (items.length >= 14 || seen[a.title]) return;
+          seen[a.title] = 1;
+          items.push({ tag: a.category === "team-news" ? "Team news" : "Latest", text: a.title, url: a.url });
+        });
+        return items;
+      }
+      function renderTicker() {
+        var track = $("tickerTrack");
+        if (!track) return;
+        var m = state.nextMatch;
+        $("tickerVs").textContent = m ? "· v " + (/liverpool/i.test(m.home) ? m.away : m.home) : "";
+        var items = buildTickerItems();
+        if (!items.length) items = [{ tag: "Next up", text: "Build-up to Liverpool's next match — team news and match-up stats will appear here as the feeds update." }];
+        var setHtml = '<div class="ticker-set">' + items.map(function (it) {
+          var inner = '<span class="tag">' + esc(it.tag) + "</span><span>" + esc(it.text) + "</span>";
+          return '<span class="ticker-item">' + inner + '</span><span class="ticker-sep" aria-hidden="true">◆</span>';
+        }).join("") + "</div>";
+        /* Two identical sets make the -50% loop seamless. Items are
+           plain text on purpose: links inside a moving, clipped track
+           can't be tapped reliably — the same headlines are clickable
+           in the news list below. */
+        var dupHtml = setHtml.replace('class="ticker-set"', 'class="ticker-set" aria-hidden="true"');
+        track.innerHTML = setHtml + dupHtml;
+        var chars = items.reduce(function (n, it) { return n + it.text.length + it.tag.length; }, 0);
+        track.style.animationDuration = Math.max(30, Math.round(chars / 9)) + "s";
       }
 
       /* ---------------- rendering: season ---------------- */
@@ -1090,7 +1269,7 @@
         if (!state.results.length) {
           state.results = FALLBACK.RESULTS.map(function (r) {
             var parts = r.score.split("-");
-            return { home: r.home, away: r.away, homeScore: feedInt(parts[0], null), awayScore: feedInt(parts[1], null), competition: r.competition, compShort: r.competition, outcome: r.outcome, startsAt: null, completed: true };
+            return { home: r.home, away: r.away, homeScore: feedInt(parts[0], null), awayScore: feedInt(parts[1], null), competition: r.competition, compShort: r.competition, outcome: r.outcome, startsAt: null, completed: true, reportUrl: r.reportUrl || "", statsUrl: r.statsUrl || "" };
           });
         }
         if (!state.nextMatch) {
@@ -1164,7 +1343,7 @@
           applyFallbacks();
           if (anyLive) state.lastOk = new Date();
 
-          renderHero(); renderBand(); renderSeason(); renderTable(); renderNews(); renderInsiders(); renderSquads();
+          renderHero(); renderBand(); renderTicker(); renderSeason(); renderTable(); renderNews(); renderInsiders(); renderSquads();
           if (anyLive) setStatus("live", "Live");
           else setStatus("error", "Live feeds unreachable — showing the saved copy from 9 Dec 2026");
 
@@ -1206,9 +1385,19 @@
         if (!document.hidden && state.lastOk && Date.now() - state.lastOk.getTime() > 5 * 60000) refresh(false);
       });
 
+      $("tickerBtn").addEventListener("click", function () {
+        var t = $("ticker");
+        var paused = t.classList.toggle("paused");
+        this.setAttribute("aria-pressed", paused ? "true" : "false");
+        this.setAttribute("aria-label", paused ? "Play the build-up ticker" : "Pause the build-up ticker");
+        $("tickerBtnIcon").innerHTML = paused
+          ? '<path d="M7 4.5v15l13-7.5z"/>'
+          : '<rect x="5" y="4" width="4.5" height="16" rx="1"/><rect x="14.5" y="4" width="4.5" height="16" rx="1"/>';
+      });
+
       renderTabs();
       applyFallbacks();
-      renderHero(); renderBand(); renderSeason(); renderTable(); renderNews(); renderInsiders(); renderSquads();
+      renderHero(); renderBand(); renderTicker(); renderSeason(); renderTable(); renderNews(); renderInsiders(); renderSquads();
       setStatus("stale", "Connecting to the live feeds…");
       setInterval(tickCountdown, 1000);
       refresh(false);
