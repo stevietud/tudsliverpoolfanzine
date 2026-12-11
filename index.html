@@ -360,7 +360,7 @@
         <div>
           <h2>Recent results</h2>
           <ul id="resultsList"></ul>
-          <p class="hint">Tap <b>Report</b> for the match report or <b>Stats</b> for the full match statistics on ESPN.</p>
+          <p class="hint">Tap <b>FotMob</b> for match reports, line-ups and full match statistics.</p>
         </div>
         <div>
           <h2>Coming up</h2>
@@ -459,7 +459,7 @@
       </section>
 
       <footer class="site">
-        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result links to its ESPN match report and match statistics pages, using the exact links the ESPN feed provides for that game. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
+        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result links to Liverpool's page on FotMob, where the match reports, line-ups and full match statistics for every game are kept. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
         <p>If a feed can't be reached, the page keeps the last copy it gathered and labels it with its date rather than going blank. Live data needs an internet connection and a modern browser; the feeds are free public ones, so an occasional story or fixture can lag the very latest news.</p>
       </footer>
     </main>
@@ -919,6 +919,7 @@
       }
 
       /* ---------------- rendering: results & fixtures ---------------- */
+      var FOTMOB_LFC = "https://www.fotmob.com/teams/8650/overview/liverpool";
       var extIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
       function renderBand() {
         var rl = $("resultsList");
@@ -929,12 +930,9 @@
               : esc(m.home) + " v " + esc(m.away);
             var matchName = m.home + " v " + m.away;
             var links = "";
-            if (m.reportUrl || m.statsUrl) {
-              links = '<span class="result-links">' +
-                (m.reportUrl ? '<a href="' + esc(m.reportUrl) + '" target="_blank" rel="noreferrer" aria-label="Match report: ' + esc(matchName) + '">Report ' + extIcon + "</a>" : "") +
-                (m.statsUrl ? '<a href="' + esc(m.statsUrl) + '" target="_blank" rel="noreferrer" aria-label="Match stats: ' + esc(matchName) + '">Stats ' + extIcon + "</a>" : "") +
-                "</span>";
-            }
+            links = '<span class="result-links">' +
+              '<a href="' + FOTMOB_LFC + '" target="_blank" rel="noreferrer" aria-label="Match report and stats on FotMob: ' + esc(matchName) + '">FotMob ' + extIcon + "</a>" +
+              "</span>";
             return '<li class="result"><span class="outcome ' + esc(m.outcome || "D") + '">' + esc(m.outcome || "–") + '</span>' +
               '<span class="result-main"><span class="result-top"><span class="match">' + line + '</span>' +
               '<span class="comp">' + esc(m.compShort || m.competition) + "</span></span>" +
