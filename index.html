@@ -360,7 +360,7 @@
         <div>
           <h2>Recent results</h2>
           <ul id="resultsList"></ul>
-          <p class="hint">Tap <b>Opta</b> for the match report with full Opta stats (xG, shots, passing networks) or <b>Sky</b> for the report, stats and line-ups.</p>
+          <p class="hint">Tap <b>Report</b> for the match report or <b>Stats</b> for the full match statistics (expected goals, shots, passing networks).</p>
         </div>
         <div>
           <h2>Coming up</h2>
@@ -459,7 +459,7 @@
       </section>
 
       <footer class="site">
-        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result links to its match report and statistics from Opta Analyst (Opta's own publishing arm, with expected goals, shots, passing networks and a full Opta match centre) and Sky Sports (match report, statistics and line-ups), with the links checked by hand for each game; a result not yet checked links to Liverpool's page on FotMob. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
+        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result has a Report button (the match report on Sky Sports) and a Stats button (Opta Analyst, Opta's own publishing arm, with expected goals, shots, passing networks and a full Opta match centre; Sky Sports statistics for cup games Opta Analyst doesn't cover), with the links checked by hand for each game; a result not yet checked links to Liverpool's page on FotMob. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
         <p>If a feed can't be reached, the page keeps the last copy it gathered and labels it with its date rather than going blank. Live data needs an internet connection and a modern browser; the feeds are free public ones, so an occasional story or fixture can lag the very latest news.</p>
       </footer>
     </main>
@@ -929,19 +929,20 @@
       var SKY = "https://www.skysports.com/football/";
       var MATCH_LINKS = {
         "chelsea|liverpool|premier league": [
-          { label: "Opta", title: "Match report and Opta stats", url: OPTA + "chelsea-vs-liverpool-stats-premier-league-live" },
-          { label: "Sky", title: "Match report, stats and line-ups on Sky Sports", url: SKY + "chelsea-vs-liverpool/report/559577" }
+          { label: "Report", title: "Match report on Sky Sports", url: SKY + "chelsea-vs-liverpool/report/559577" },
+          { label: "Stats", title: "Match stats on Opta Analyst", url: OPTA + "chelsea-vs-liverpool-stats-premier-league-live" }
         ],
         "liverpool|sunderland|premier league": [
-          { label: "Opta", title: "Match report and Opta stats", url: OPTA + "liverpool-vs-sunderland-stats-premier-league-12-2026" },
-          { label: "Sky", title: "Match report, stats and line-ups on Sky Sports", url: SKY + "liverpool-vs-sunderland/report/559570" }
+          { label: "Report", title: "Match report on Sky Sports", url: SKY + "liverpool-vs-sunderland/report/559570" },
+          { label: "Stats", title: "Match stats on Opta Analyst", url: OPTA + "liverpool-vs-sunderland-stats-premier-league-12-2026" }
         ],
         "everton|liverpool|premier league": [
-          { label: "Opta", title: "Match report and Opta stats", url: OPTA + "everton-vs-liverpool-stats-premier-league-merseyside-derby-11-2026" },
-          { label: "Sky", title: "Match report, stats and line-ups on Sky Sports", url: SKY + "everton-vs-liverpool/report/559557" }
+          { label: "Report", title: "Match report on Sky Sports", url: SKY + "everton-vs-liverpool/report/559557" },
+          { label: "Stats", title: "Match stats on Opta Analyst", url: OPTA + "everton-vs-liverpool-stats-premier-league-merseyside-derby-11-2026" }
         ],
         "liverpool|chelsea|efl cup": [
-          { label: "Sky", title: "Match report, stats and line-ups on Sky Sports", url: SKY + "liverpool-vs-chelsea/report/578612" }
+          { label: "Report", title: "Match report on Sky Sports", url: SKY + "liverpool-vs-chelsea/report/578612" },
+          { label: "Stats", title: "Match stats on Sky Sports", url: SKY + "liverpool-vs-chelsea/stats/578612" }
         ]
       };
       function matchLinkSet(m) {
