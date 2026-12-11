@@ -360,7 +360,7 @@
         <div>
           <h2>Recent results</h2>
           <ul id="resultsList"></ul>
-          <p class="hint">Tap <b>Report</b> for the match report or <b>Stats</b> for the full match statistics (expected goals, shots, passing networks).</p>
+          <p class="hint">Tap <b>Report</b> for the match report or <b>Stats</b> for the full match statistics (expected goals, shots, passing networks), or <b>Highlights</b> to watch the game on Liverpool FC's official YouTube channel.</p>
         </div>
         <div>
           <h2>Coming up</h2>
@@ -459,7 +459,7 @@
       </section>
 
       <footer class="site">
-        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result has a Report button (the match report on Sky Sports) and a Stats button (Opta Analyst, Opta's own publishing arm, with expected goals, shots, passing networks and a full Opta match centre; Sky Sports statistics for cup games Opta Analyst doesn't cover), with the links checked by hand for each game; a result not yet checked links to Liverpool's page on FotMob. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Photo: Anfield under the lights, Liverpool FC.</p>
+        <p>Headlines via ESPN's live football news feed — every headline links to the original story. Fixtures, results and season stats via ESPN's match feed, the next-match slot via TheSportsDB, and the league table via ESPN's standings feed, with TheSportsDB as back-up. Each recent result has a Report button (the match report on Sky Sports) and a Stats button (Opta Analyst, Opta's own publishing arm, with expected goals, shots, passing networks and a full Opta match centre; Sky Sports statistics for cup games Opta Analyst doesn't cover), with the links checked by hand for each game; a result not yet checked links to Liverpool's page on FotMob. The build-up ticker under the next match is put together from the same live feeds — kick-off and venue, league positions and records for both sides, Liverpool's form in the competition, and the latest team-news headlines. First-team squad via TheSportsDB; the U21 and U18 squads via This Is Anfield's academy squad lists (9 Dec 2026). The Transfer insiders cards link to Fabrizio Romano, David Ornstein and Florian Plettenberg's live posts on X. Match highlights link to Liverpool FC's official YouTube channel. Photo: Anfield under the lights, Liverpool FC.</p>
         <p>If a feed can't be reached, the page keeps the last copy it gathered and labels it with its date rather than going blank. Live data needs an internet connection and a modern browser; the feeds are free public ones, so an occasional story or fixture can lag the very latest news.</p>
       </footer>
     </main>
@@ -924,7 +924,7 @@
          format that can be generated, so each match is looked up and checked by
          hand, then added here under "home|away|competition" (lower case, names as
          they appear in the results list). Any result not listed falls back to
-         Liverpool's FotMob page. */
+         Liverpool's FotMob page. Every result also gets a Highlights link (below). */
       var OPTA = "https://theanalyst.com/articles/";
       var SKY = "https://www.skysports.com/football/";
       var MATCH_LINKS = {
@@ -945,9 +945,31 @@
           { label: "Stats", title: "Match stats on Sky Sports", url: SKY + "liverpool-vs-chelsea/stats/578612" }
         ]
       };
+      /* Highlights come from Liverpool FC's own verified YouTube channel
+         (youtube.com/@LiverpoolFC). Matches listed here link straight to the
+         video ("home|away" lower case -> video id). Any other result links to a
+         search of that channel for the match, so new games always get a link. */
+      var LFC_YT = "https://www.youtube.com/@LiverpoolFC";
+      var HIGHLIGHTS = {
+        "liverpool|fc porto": "UuhKu0ikRoE",
+        "chelsea|liverpool": "S69BGpOPjXU",
+        "liverpool|sunderland": "VKA8pnZ0Mic",
+        "everton|liverpool": "9ER5bjZ4UO0",
+        "club brugge|liverpool": "p2GSrlfy3X4"
+      };
+      function highlightsLink(m) {
+        var id = HIGHLIGHTS[[m.home, m.away].join("|").toLowerCase()];
+        var opponent = /liverpool/i.test(m.home) ? m.away : m.home;
+        return {
+          label: "Highlights",
+          title: "Match highlights on Liverpool FC's YouTube channel",
+          url: id ? "https://www.youtube.com/watch?v=" + id : LFC_YT + "/search?query=" + encodeURIComponent("Highlights " + opponent)
+        };
+      }
       function matchLinkSet(m) {
         var key = [m.home, m.away, m.compShort || m.competition].join("|").toLowerCase();
-        return MATCH_LINKS[key] || [{ label: "FotMob", title: "Match report and stats on FotMob", url: FOTMOB_LFC }];
+        var set = MATCH_LINKS[key] || [{ label: "FotMob", title: "Match report and stats on FotMob", url: FOTMOB_LFC }];
+        return set.concat([highlightsLink(m)]);
       }
       var extIcon = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
       function renderBand() {
