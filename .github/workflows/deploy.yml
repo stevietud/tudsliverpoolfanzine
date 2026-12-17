@@ -18,6 +18,14 @@ jobs:
       - name: Check for Cloudflare token
         if: env.CF_TOKEN == ''
         run: echo "::warning::CLOUDFLARE_API_TOKEN secret is not set, so nothing was deployed."
+      - name: Tidy token (accepts a bare token or Cloudflare's pasted curl test command)
+        if: env.CF_TOKEN != ''
+        run: |
+          t=$(printf '%s' "$CF_TOKEN" | sed 's/^[[:space:]]*[Bb]earer[[:space:]]*//' | tr -d '[:space:]"')
+          c=$(printf '%s' "$CF_TOKEN" | tr '\n' ' ' | grep -oE '[Bb]earer[[:space:]]+[A-Za-z0-9_.-]+' | head -1 | sed -E 's/^[Bb]earer[[:space:]]+//')
+          [ -n "$c" ] && t=$c
+          echo "::add-mask::$t"
+          echo "CFT=$t" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         if: env.CF_TOKEN != ''
       - name: Stage site files
@@ -27,6 +35,6 @@ jobs:
         if: env.CF_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ env.CFT }}
           accountId: 97267374712e21c8af06a11bbf81b66f
           command: pages deploy dist --project-name=liverpool-fc-news --branch=main --commit-dirty=true
